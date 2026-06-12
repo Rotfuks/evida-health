@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 170" role="img" aria-labelledby="title desc">
+  <title id="title">EVIDA Color Palette</title>
+  <desc id="desc">Five EVIDA brand colors with hex labels.</desc>
+  <style>
+    text{font-family:Arial, Helvetica, sans-serif;font-size:18px;letter-spacing:2px;fill:#61666B}
+  </style>
+  <g>
+    <rect x="10" y="10" width="140" height="120" rx="8" fill="#0F3D37"/>
+    <text x="80" y="158" text-anchor="middle">#0F3D37</text>
+  </g>
+  <g transform="translate(180)">
+    <rect x="10" y="10" width="140" height="120" rx="8" fill="#9CAF9B"/>
+    <text x="80" y="158" text-anchor="middle">#9CAF9B</text>
+  </g>
+  <g transform="translate(360)">
+    <rect x="10" y="10" width="140" height="120" rx="8" fill="#F6F5F2" stroke="#E7E4DF"/>
+    <text x="80" y="158" text-anchor="middle">#F6F5F2</text>
+  </g>
+  <g transform="translate(540)">
+    <rect x="10" y="10" width="140" height="120" rx="8" fill="#E7E4DF"/>
+    <text x="80" y="158" text-anchor="middle">#E7E4DF</text>
+  </g>
+  <g transform="translate(720)">
+    <rect x="10" y="10" width="140" height="120" rx="8" fill="#61666B"/>
+    <text x="80" y="158" text-anchor="middle">#61666B</text>
+  </g>
+</svg>

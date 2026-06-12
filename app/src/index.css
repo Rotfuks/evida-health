@@ -1,0 +1,51 @@
+/* App shell — served directly as the PWA (no device bezel).
+   Full-bleed on a phone; a centered phone-width column on larger screens.
+   DS tokens (colors, fonts, spacing) come from ./ds/styles.css. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  /* desktop backdrop that frames the centered column; phones see off-white full-bleed */
+  background: var(--evida-soft-mist);
+}
+#root {
+  height: 100%;
+}
+
+.app-shell {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  background: var(--evida-off-white);
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(15, 61, 55, 0.1);
+}
+
+@media (max-width: 480px) {
+  body {
+    background: var(--evida-off-white);
+  }
+  .app-shell {
+    max-width: none;
+    box-shadow: none;
+  }
+}
+
+/* chat typing-dots animation */
+@keyframes evidaBlink {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}

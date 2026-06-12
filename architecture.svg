@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 560" font-family="Inter, system-ui, -apple-system, sans-serif">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#0F3D37"/>
+    </marker>
+    <marker id="arrowMuted" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L7,3 L0,6 Z" fill="#9CAF9B"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="920" height="560" fill="#F6F5F2"/>
+
+  <!-- title -->
+  <text x="460" y="38" text-anchor="middle" font-size="22" font-weight="700" fill="#0F3D37">Evida Health — Architektur</text>
+  <text x="460" y="60" text-anchor="middle" font-size="13" fill="#6B7B76">PWA · Supabase (Auth + Postgres) · Chat-Proxy → OpenRouter</text>
+
+  <!-- PWA box -->
+  <rect x="280" y="84" width="360" height="74" rx="14" fill="#0F3D37"/>
+  <text x="460" y="116" text-anchor="middle" font-size="17" font-weight="700" fill="#FFFFFF">Browser · PWA</text>
+  <text x="460" y="138" text-anchor="middle" font-size="12.5" fill="#9CAF9B">Vite + React — öffentlich: Bibliothek/Assistent · Login: Plan/Profil</text>
+
+  <!-- arrows from PWA to the three boxes -->
+  <path d="M380,158 C320,200 230,210 185,246" fill="none" stroke="#0F3D37" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M460,158 L460,246" fill="none" stroke="#0F3D37" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M540,158 C600,200 695,210 740,246" fill="none" stroke="#0F3D37" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Auth box -->
+  <rect x="60" y="250" width="250" height="120" rx="12" fill="#FFFFFF" stroke="#0F3D37" stroke-width="1.5"/>
+  <text x="76" y="280" font-size="15" font-weight="700" fill="#0F3D37">Supabase Auth</text>
+  <text x="76" y="305" font-size="13" fill="#1F2A27">Google OIDC</text>
+  <text x="76" y="326" font-size="13" fill="#1F2A27">Demo-Login (E-Mail)</text>
+  <text x="76" y="352" font-size="11.5" fill="#6B7B76">Session-Token treibt RLS</text>
+
+  <!-- Postgres box -->
+  <rect x="340" y="250" width="250" height="150" rx="12" fill="#FFFFFF" stroke="#0F3D37" stroke-width="1.5"/>
+  <text x="356" y="280" font-size="15" font-weight="700" fill="#0F3D37">Supabase Postgres</text>
+  <text x="356" y="304" font-size="11.5" fill="#6B7B76">Persönlich · RLS (auth.uid)</text>
+  <text x="356" y="323" font-size="13" fill="#1F2A27">Favoriten · Plan · Checks</text>
+  <text x="356" y="350" font-size="11.5" fill="#6B7B76">Öffentlich · read-only</text>
+  <text x="356" y="369" font-size="13" fill="#1F2A27">Katalog · plan_config</text>
+  <text x="356" y="387" font-size="13" fill="#1F2A27">plan_rules</text>
+
+  <!-- auth -> postgres relation -->
+  <path d="M310,310 L340,310" fill="none" stroke="#9CAF9B" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrowMuted)"/>
+
+  <!-- Chat box -->
+  <rect x="620" y="250" width="250" height="120" rx="12" fill="#FFFFFF" stroke="#0F3D37" stroke-width="1.5"/>
+  <text x="636" y="280" font-size="15" font-weight="700" fill="#0F3D37">/api/chat</text>
+  <text x="636" y="305" font-size="13" fill="#1F2A27">Vercel Function</text>
+  <text x="636" y="326" font-size="11.5" fill="#6B7B76">hält OpenRouter-Key serverseitig</text>
+  <text x="636" y="350" font-size="11.5" fill="#6B7B76">CORS-Lock · Rate-Limit · gegroundet</text>
+
+  <!-- chat -> openrouter -->
+  <path d="M745,370 L745,428" fill="none" stroke="#0F3D37" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- OpenRouter box -->
+  <rect x="620" y="430" width="250" height="58" rx="12" fill="#FFFFFF" stroke="#0F3D37" stroke-width="1.5"/>
+  <text x="745" y="458" text-anchor="middle" font-size="14" font-weight="700" fill="#0F3D37">OpenRouter · Gemma 4</text>
+  <text x="745" y="476" text-anchor="middle" font-size="11.5" fill="#6B7B76">Modell per Env-Var tauschbar</text>
+
+  <!-- hosting note -->
+  <text x="60" y="520" font-size="12" fill="#6B7B76">Hosting: Vercel — Frontend + /api/chat in einem Deploy (Phase 6)</text>
+</svg>

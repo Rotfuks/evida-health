@@ -1,0 +1,46 @@
+<!-- @dsCard group="Colors" viewport="700x200" name="Neutral surfaces & text" subtitle="Warm off-white grounds; graphite & mono-dark for text" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--surface-page); }
+  .row { display: flex; gap: var(--space-md); }
+  .sw { flex: 1; }
+  .chip { height: 84px; border-radius: var(--radius-md); border: var(--border-subtle); }
+  .name { font-family: var(--font-primary); font-weight: 600; font-size: 13px; color: var(--text-heading); margin-top: 10px; }
+  .hex { font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .use { font-family: var(--font-primary); font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-off-white);"></div>
+      <div class="name">Off White</div><div class="hex">#F6F5F2</div>
+      <div class="use">Page background</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-soft-stone);"></div>
+      <div class="name">Soft Stone</div><div class="hex">#E7E4DF</div>
+      <div class="use">Cards · lines · neutral fills</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-soft-mist);"></div>
+      <div class="name">Soft Mist</div><div class="hex">#DDE8E6</div>
+      <div class="use">Score & info surfaces · hover</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-graphite);"></div>
+      <div class="name">Graphite</div><div class="hex">#61666B</div>
+      <div class="use">Secondary text · labels</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-mono-dark);"></div>
+      <div class="name">Mono Dark</div><div class="hex">#3E4043</div>
+      <div class="use">Body copy</div>
+    </div>
+  </div>
+</body>
+</html>

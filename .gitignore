@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local env & secrets — NEVER commit these
+.env
+.env.local
+.env.*.local
+*.local
+
+# Vercel / Supabase local artifacts
+.vercel
+.supabase/
+
+# OS / editor noise
+.DS_Store
+._*
+*.log

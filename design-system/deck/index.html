@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evida — Design System Deck</title>
+<link rel="stylesheet" href="../styles.css">
+<style>
+  html, body { margin: 0; background: #0a0a0a; }
+  deck-stage:not(:defined) { visibility: hidden; }
+
+  section { box-sizing: border-box; }
+  .s { width: 100%; height: 100%; box-sizing: border-box; display: flex; }
+  .pad { padding: 84px 96px; }
+  .light { background: var(--evida-off-white); }
+  .dark { background: linear-gradient(135deg, var(--evida-deep-teal), var(--evida-dark-green)); }
+  .white { background: #fff; }
+
+  .eyebrow { font-family: var(--font-primary); font-size: 16px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--evida-graphite); }
+  .eyebrow.on { color: var(--evida-sage); }
+  h1.title { font-family: var(--font-primary); font-weight: 700; letter-spacing: -0.025em; color: var(--evida-deep-teal); line-height: 1.05; margin: 0; }
+  .teal { color: var(--evida-deep-teal); }
+  .mono { font-family: var(--font-mono); }
+  .body { font-family: var(--font-secondary); color: var(--evida-mono-dark); line-height: 1.55; }
+
+  /* TITLE */
+  .title-slide { flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; }
+  .title-slide .lede { font-family: var(--font-secondary); font-size: 24px; color: var(--evida-off-white); opacity: .85; max-width: 720px; line-height: 1.5; }
+  .title-mark { width: 96px; height: 96px; border-radius: 22px; margin-bottom: 8px; box-shadow: 0 18px 40px rgba(0,0,0,.3); }
+
+  /* generic heading row */
+  .head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 44px; }
+  .head h2 { font-family: var(--font-primary); font-weight: 700; font-size: 46px; letter-spacing: -0.02em; color: var(--evida-deep-teal); margin: 0; }
+
+  /* color swatches */
+  .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  .swatch .chip { height: 150px; border-radius: 16px; border: 1px solid rgba(97,102,107,.14); position: relative; overflow: hidden; }
+  .swatch .nm { font-family: var(--font-primary); font-weight: 600; font-size: 18px; color: var(--evida-deep-teal); margin-top: 14px; }
+  .swatch .hx { font-family: var(--font-mono); font-size: 14px; color: var(--evida-graphite); margin-top: 3px; }
+  .func { display: flex; gap: 14px; margin-top: 26px; }
+  .func .f { flex: 1; height: 56px; border-radius: 12px; display: flex; align-items: center; padding: 0 16px; font-family: var(--font-primary); font-weight: 600; font-size: 15px; }
+
+  /* type */
+  .type-row { display: flex; align-items: baseline; gap: 28px; padding: 22px 0; border-bottom: 1px solid rgba(97,102,107,.14); }
+  .type-tag { font-family: var(--font-mono); font-size: 15px; color: var(--evida-graphite); width: 220px; flex: none; }
+
+  /* score showcase */
+  .score-wrap { display: grid; grid-template-columns: 360px 1fr; gap: 56px; align-items: center; }
+  .ring-card { background: #fff; border: 1px solid rgba(97,102,107,.14); border-radius: 28px; box-shadow: 0 16px 40px rgba(15,61,55,.10); padding: 40px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+  .bar { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+  .bar .lab { display: flex; justify-content: space-between; font-family: var(--font-primary); font-size: 20px; color: var(--evida-mono-dark); }
+  .bar .lab .v { font-family: var(--font-mono); color: var(--evida-graphite); }
+  .bar .track { height: 12px; border-radius: 999px; background: var(--evida-soft-mist); overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 999px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 9px; padding: 8px 16px; border-radius: 999px; font-family: var(--font-primary); font-weight: 600; font-size: 18px; background: var(--evida-positive-soft); color: var(--evida-positive); }
+  .badge .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--evida-positive); }
+
+  .closing { flex-direction: column; align-items: flex-start; justify-content: center; gap: 28px; }
+  .closing h2 { font-family: var(--font-primary); font-weight: 700; font-size: 76px; letter-spacing: -0.03em; line-height: 1.04; color: #fff; margin: 0; }
+  .closing .accent { color: var(--evida-sage); }
+  .footnote { font-family: var(--font-mono); font-size: 16px; color: var(--evida-sage); }
+
+  .logo-row { display: flex; flex-direction: column; gap: 30px; }
+  .logo-cell { background: #fff; border: 1px solid rgba(97,102,107,.14); border-radius: 18px; box-shadow: 0 8px 24px rgba(15,61,55,.06); display: flex; align-items: center; justify-content: center; height: 150px; }
+  .logo-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 22px; }
+  .cap { font-family: var(--font-mono); font-size: 13px; letter-spacing: .04em; color: var(--evida-graphite); text-align: center; margin-top: 10px; }
+</style>
+</head>
+<body>
+<deck-stage width="1280" height="720">
+
+  <!-- 1 · TITLE -->
+  <section data-label="Title">
+    <div class="s pad dark title-slide">
+      <img class="title-mark" src="../assets/evida-app-icon.svg" alt="Evida">
+      <div class="eyebrow on">Design System · Stand Mai 2026</div>
+      <h1 class="title" style="color:#fff; font-size:96px;">Evida</h1>
+      <p class="lede">Die digitale Orientierung im Supplement-Markt — evidenzbasiert, verständlich und alltagstauglich.</p>
+      <div class="footnote" style="margin-top:14px;">EVIDENCE · CLARITY · EMPOWERMENT</div>
+    </div>
+  </section>
+
+  <!-- 2 · BRAND IDEA -->
+  <section data-label="Markenprinzip">
+    <div class="s pad light" style="flex-direction:column; justify-content:center; gap:28px;">
+      <div class="eyebrow">Markenprinzip</div>
+      <h1 class="title" style="font-size:62px; max-width:1000px;">Evidenz statt Versprechen.<br>Orientierung statt Überforderung.</h1>
+      <p class="body" style="font-size:24px; max-width:820px;">Evida hilft, wissenschaftliche Informationen verständlich einzuordnen und daraus bessere Entscheidungen für den Alltag abzuleiten — ruhig, präzise und digital. Keine Heilversprechen, kein Hype.</p>
+    </div>
+  </section>
+
+  <!-- 3 · LOGO SYSTEM -->
+  <section data-label="Logo">
+    <div class="s pad light" style="flex-direction:column;">
+      <div class="head"><div class="eyebrow">Logo-System</div><h2>Marke &amp; Lockups</h2></div>
+      <div class="logo-grid">
+        <div>
+          <div class="logo-cell"><img src="../assets/evida-lockup-horizontal.svg" alt="Horizontal" style="height:54px;"></div>
+          <div class="cap">HORIZONTAL</div>
+        </div>
+        <div>
+          <div class="logo-cell"><img src="../assets/evida-lockup-stacked.svg" alt="Stacked" style="height:120px;"></div>
+          <div class="cap">STACKED</div>
+        </div>
+        <div>
+          <div class="logo-cell"><img src="../assets/evida-icon-mark.svg" alt="Icon mark" style="height:88px;"></div>
+          <div class="cap">ICON MARK</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · COLOR -->
+  <section data-label="Farbpalette">
+    <div class="s pad light" style="flex-direction:column;">
+      <div class="head"><div class="eyebrow">Farbpalette</div><h2>Ruhig, präzise, digital</h2></div>
+      <div class="swatches">
+        <div class="swatch"><div class="chip" style="background:linear-gradient(120deg,var(--evida-deep-teal) 55%,var(--evida-dark-green));"></div><div class="nm">Deep Teal</div><div class="hx">#0F3D37</div></div>
+        <div class="swatch"><div class="chip" style="background:var(--evida-sage);"></div><div class="nm">Sage</div><div class="hx">#9CAF9B</div></div>
+        <div class="swatch"><div class="chip" style="background:var(--evida-off-white);"></div><div class="nm">Off White</div><div class="hx">#F6F5F2</div></div>
+        <div class="swatch"><div class="chip" style="background:#fff;"></div><div class="nm">White</div><div class="hx">#FFFFFF</div></div>
+      </div>
+      <div class="func">
+        <div class="f" style="background:var(--evida-positive-soft); color:var(--evida-positive);">Gut belegt · #2F7D5B</div>
+        <div class="f" style="background:var(--evida-neutral-soft); color:#9A7420;">Begrenzt · #D8A94A</div>
+        <div class="f" style="background:var(--evida-risk-soft); color:var(--evida-risk);">Nicht empfohlen · #B8564D</div>
+        <div class="f" style="background:var(--evida-data-blue-soft); color:var(--evida-data-blue);">Daten · #4F6F8F</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · TYPE -->
+  <section data-label="Typografie">
+    <div class="s pad light" style="flex-direction:column;">
+      <div class="head"><div class="eyebrow">Typografie</div><h2>Drei Stimmen</h2></div>
+      <div class="type-row"><div class="type-tag">Inter · UI &amp; Headlines</div><span style="font-family:var(--font-primary); font-weight:700; font-size:46px; color:var(--evida-deep-teal); letter-spacing:-0.02em;">Wähle dein Ziel</span></div>
+      <div class="type-row"><div class="type-tag">Source Sans 3 · Fließtext</div><span style="font-family:var(--font-secondary); font-size:26px; color:var(--evida-mono-dark);">Die Studienlage ist begrenzt — wir empfehlen eine vorsichtige Einordnung.</span></div>
+      <div class="type-row" style="border-bottom:none;"><div class="type-tag">IBM Plex Mono · Metriken</div><span style="font-family:var(--font-mono); font-size:34px; color:var(--evida-deep-teal);">82 / 100&nbsp;&nbsp; p = 0.028&nbsp;&nbsp; +12.4 %</span></div>
+    </div>
+  </section>
+
+  <!-- 6 · EVIDENCE SCORE -->
+  <section data-label="Evidenz-Score">
+    <div class="s pad light" style="flex-direction:column;">
+      <div class="head"><div class="eyebrow">Signatur-Komponente</div><h2>Der Evidenz-Score</h2></div>
+      <div class="score-wrap">
+        <div class="ring-card">
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="var(--evida-soft-mist)" stroke-width="16"></circle>
+            <circle cx="100" cy="100" r="86" fill="none" stroke="var(--evida-positive)" stroke-width="16" stroke-linecap="round" stroke-dasharray="540.4" stroke-dashoffset="97.3" transform="rotate(-90 100 100)"></circle>
+            <text x="100" y="104" text-anchor="middle" font-family="var(--font-mono)" font-weight="500" font-size="64" fill="var(--evida-deep-teal)">82</text>
+            <text x="100" y="138" text-anchor="middle" font-family="var(--font-mono)" font-size="22" fill="var(--evida-graphite)">/ 100</text>
+          </svg>
+          <div class="badge"><span class="dot"></span>Gut belegt</div>
+        </div>
+        <div style="flex:1;">
+          <div class="bar"><div class="lab"><span>Studienqualität</span><span class="v">84</span></div><div class="track"><div class="fill" style="width:84%; background:var(--evida-positive);"></div></div></div>
+          <div class="bar"><div class="lab"><span>Konsistenz</span><span class="v">79</span></div><div class="track"><div class="fill" style="width:79%; background:var(--evida-positive);"></div></div></div>
+          <div class="bar"><div class="lab"><span>Studiendesign</span><span class="v">71</span></div><div class="track"><div class="fill" style="width:71%; background:var(--evida-positive);"></div></div></div>
+          <div class="bar" style="margin-bottom:0;"><div class="lab"><span>Relevanz</span><span class="v">88</span></div><div class="track"><div class="fill" style="width:88%; background:var(--evida-positive);"></div></div></div>
+          <p class="body" style="font-size:19px; margin-top:24px;">Der Score fasst Studienqualität, Konsistenz und Zielbezug zusammen — er ersetzt keine ärztliche Beratung.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · CLOSING -->
+  <section data-label="Closing">
+    <div class="s pad dark closing">
+      <img src="../assets/evida-app-icon.svg" alt="Evida" style="width:72px; height:72px; border-radius:18px;">
+      <h2>Evidence.<br><span class="accent">Clarity.</span><br>Empowerment.</h2>
+      <div class="footnote">evida.app · Design System</div>
+    </div>
+  </section>
+
+</deck-stage>
+<script src="deck-stage.js"></script>
+</body>
+</html>

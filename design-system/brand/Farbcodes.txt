@@ -1,0 +1,9 @@
+| Farbe                |  Hex-Code | Einsatz                                        |
+| -------------------- | --------: | ---------------------------------------------- |
+| **Evida Deep Green** | `#0F3D37` | Primärfarbe, Logo, Headlines, zentrale Akzente |
+| **Evida Dark Green** | `#082D29` | dunkle Flächen, Verlauf, starke Kontraste      |
+| **Sage Green**       | `#9CAF9B` | Sekundärfarbe, ruhige Akzente, Icons, Pills    |
+| **Warm Off-White**   | `#F6F5F2` | Haupt-Hintergrund                              |
+| **Soft Stone**       | `#E7E4DF` | Karten, Linien, dezente Flächen                |
+| **Graphite Grey**    | `#61666B` | Sekundärtext, Labels                           |
+| **Mono Dark Grey**   | `#3E4043` | Fließtext, dunkle Typografie                   |

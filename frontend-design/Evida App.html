@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evida — Interaktiver Prototyp</title>
+
+<!-- Design-system tokens + styles -->
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/colors.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/typography.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/base.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/styles.css">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--evida-off-white); }
+  #root { height: 100%; }
+  @keyframes evidaBlink { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+  /* Full-viewport stage that centers the device and lets its content scroll inside */
+  .proto-stage {
+    height: 100%; width: 100%; box-sizing: border-box;
+    display: flex; align-items: center; justify-content: center; gap: 28px;
+    padding: 24px; overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% -10%, rgba(15,61,55,0.06), transparent 60%),
+      var(--evida-off-white);
+  }
+  .proto-device {
+    width: 402px; height: 100%; max-height: 880px; flex: none;
+    border-radius: 48px; overflow: hidden; position: relative;
+    background: var(--evida-off-white);
+    box-shadow: 0 40px 90px rgba(15,61,55,0.22), 0 0 0 1px rgba(15,61,55,0.10);
+  }
+  .proto-aside { width: 280px; flex: none; align-self: stretch; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+  @media (max-width: 760px) {
+    .proto-stage { padding: 0; gap: 0; }
+    .proto-device { width: 100%; height: 100%; max-height: none; border-radius: 0; box-shadow: none; }
+    .proto-aside { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="frames/ios-frame.jsx"></script>
+<script type="text/babel" src="evida-kit.jsx"></script>
+<script type="text/babel" src="evida-data.jsx"></script>
+<script type="text/babel" src="evida-screens-main.jsx"></script>
+<script type="text/babel" src="evida-plan.jsx"></script>
+<script type="text/babel" src="evida-chat.jsx"></script>
+
+<script type="text/babel">
+// Standalone, full-screen, scrollable interactive prototype.
+// (The side-by-side comparison of screen variants lives in "Evida Overview.html".)
+
+// Minimal iOS-style chrome: status bar + home indicator, content scrolls between them.
+function StatusBar() {
+  return (
+    <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 54, zIndex: 30,
+      display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 30px",
+      fontFamily: "-apple-system, system-ui, sans-serif", color: "var(--evida-deep-teal)", pointerEvents: "none" }}>
+      <span style={{ fontSize: 15, fontWeight: 600 }}>9:41</span>
+      <div style={{ position: "absolute", top: 11, left: "50%", transform: "translateX(-50%)", width: 124, height: 36, borderRadius: 22, background: "#000" }}></div>
+      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"></rect><rect x="5" y="4" width="3" height="8" rx="1"></rect><rect x="10" y="1.5" width="3" height="10.5" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1" opacity="0.4"></rect></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="currentColor" opacity="0.5"></rect><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"></rect><rect x="21.5" y="4" width="1.5" height="4" rx="0.75" fill="currentColor" opacity="0.5"></rect></svg>
+      </span>
+    </div>
+  );
+}
+function HomeIndicator() {
+  return (
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 26, zIndex: 60, display: "flex", justifyContent: "center", alignItems: "flex-end", paddingBottom: 8, pointerEvents: "none" }}>
+      <div style={{ width: 134, height: 5, borderRadius: 100, background: "rgba(15,61,55,0.3)" }}></div>
+    </div>
+  );
+}
+
+// The app shell manages internal scrolling (overflow:auto + fixed tab bar).
+// We give it a top inset so content clears the status bar.
+function Prototype() {
+  return (
+    <div className="proto-stage">
+      <div className="proto-aside">
+        <img src="assets/evida-app-icon.svg" alt="Evida" style={{ width: 56, height: 56, borderRadius: 15 }} />
+        <div>
+          <div style={{ fontFamily: "var(--font-primary)", fontWeight: 700, fontSize: 26, letterSpacing: "-0.02em", color: "var(--evida-deep-teal)", lineHeight: 1.05 }}>Evida</div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--evida-graphite)", marginTop: 8 }}>Interaktiver Prototyp</div>
+        </div>
+        <p style={{ fontFamily: "var(--font-secondary)", fontSize: 14, lineHeight: 1.55, color: "var(--evida-mono-dark)", margin: 0 }}>
+          Voll bedienbar: öffentlich stöbern, suchen, mit dem Assistenten chatten. Beim Speichern, „Mein Plan" oder „Profil" erscheint der Login.
+        </p>
+        <a href="Evida Overview.html" style={{ fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 13.5, color: "var(--evida-deep-teal)", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 5 }}>
+          Konzept &amp; Screen-Varianten ansehen →
+        </a>
+      </div>
+      <div className="proto-device">
+        <StatusBar />
+        <div style={{ position: "absolute", inset: 0 }}>
+          <EvidaApp />
+        </div>
+        <HomeIndicator />
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<Prototype />);
+</script>
+</body>
+</html>

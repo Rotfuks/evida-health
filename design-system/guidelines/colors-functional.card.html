@@ -1,0 +1,47 @@
+<!-- @dsCard group="Colors" viewport="700x210" name="Functional / evidence colors" subtitle="Reserved, meaning-bearing: strong · limited · risk · data" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--surface-page); }
+  .row { display: flex; gap: var(--space-md); }
+  .sw { flex: 1; }
+  .chip { height: 64px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; }
+  .chip span { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+  .soft { height: 20px; border-radius: 0 0 var(--radius-md) var(--radius-md); margin-top: -4px; }
+  .name { font-family: var(--font-primary); font-weight: 600; font-size: 13px; color: var(--text-heading); margin-top: 12px; }
+  .use { font-family: var(--font-primary); font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .hex { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-positive);"><span style="color:#fff">gut belegt</span></div>
+      <div class="soft" style="background: var(--evida-positive-soft);"></div>
+      <div class="name">Positive</div><div class="hex">#2F7D5B</div>
+      <div class="use">Good evidence · confirmation</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-neutral);"><span style="color:#3E4043">begrenzt</span></div>
+      <div class="soft" style="background: var(--evida-neutral-soft);"></div>
+      <div class="name">Neutral</div><div class="hex">#D8A94A</div>
+      <div class="use">Limited evidence · caution</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-risk);"><span style="color:#fff">nicht empf.</span></div>
+      <div class="soft" style="background: var(--evida-risk-soft);"></div>
+      <div class="name">Risk</div><div class="hex">#B8564D</div>
+      <div class="use">Warning · not recommended</div>
+    </div>
+    <div class="sw">
+      <div class="chip" style="background: var(--evida-data-blue);"><span style="color:#fff">trend</span></div>
+      <div class="soft" style="background: var(--evida-data-blue-soft);"></div>
+      <div class="name">Data Blue</div><div class="hex">#4F6F8F</div>
+      <div class="use">Charts · data viz</div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!-- @dsCard group="Brand" viewport="700x230" name="Mark, wordmark & app icon" subtitle="Circular E mark with three strokes + sage brand dot" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--surface-page); display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 18px; }
+  .cell { background: var(--surface-card); border: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-soft); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 22px; }
+  .cell.dark { background: var(--evida-deep-teal); border: none; }
+  .lab { font-family: var(--font-mono); font-size: 10px; letter-spacing: .04em; color: var(--text-muted); }
+  .lab.on { color: var(--evida-sage); }
+</style>
+</head>
+<body>
+  <div class="cell"><img src="../assets/evida-icon-mark.svg" alt="Evida icon mark" style="width:78px"><div class="lab">ICON MARK</div></div>
+  <div class="cell"><img src="../assets/evida-wordmark.svg" alt="Evida wordmark" style="width:200px"><div class="lab">WORDMARK</div></div>
+  <div class="cell dark"><img src="../assets/evida-app-icon.svg" alt="Evida app icon" style="width:88px;border-radius:20px"><div class="lab on">APP ICON</div></div>
+</body>
+</html>

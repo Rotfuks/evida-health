@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evida — Capture Harness</title>
+
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/colors.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/typography.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/base.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/styles.css">
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<style>
+  html, body { margin: 0; height: 100%; }
+  #root { height: 100%; }
+  @keyframes evidaBlink { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+  .cap-stage { height: 100%; width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; background: #E9EEEC; overflow: hidden; }
+  .cap-scaler { transform: scale(var(--cap-scale, 1)); transform-origin: center center; }
+  .cap-device {
+    width: 402px; height: 840px; flex: none; border-radius: 46px; overflow: hidden; position: relative;
+    background: var(--evida-off-white);
+    box-shadow: 0 30px 70px rgba(15,61,55,0.20), 0 0 0 1px rgba(15,61,55,0.08);
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" src="evida-kit.jsx"></script>
+<script type="text/babel" src="evida-data.jsx"></script>
+<script type="text/babel" src="evida-screens-main.jsx"></script>
+<script type="text/babel" src="evida-plan.jsx"></script>
+<script type="text/babel" src="evida-chat.jsx"></script>
+
+<script type="text/babel">
+const noop = () => {};
+
+function CapStatusBar() {
+  return (
+    <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 54, zIndex: 30,
+      display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 30px",
+      fontFamily: "-apple-system, system-ui, sans-serif", color: "var(--evida-deep-teal)", pointerEvents: "none" }}>
+      <span style={{ fontSize: 15, fontWeight: 600 }}>9:41</span>
+      <div style={{ position: "absolute", top: 11, left: "50%", transform: "translateX(-50%)", width: 124, height: 36, borderRadius: 22, background: "#000" }}></div>
+      <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
+        <svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"></rect><rect x="5" y="4" width="3" height="8" rx="1"></rect><rect x="10" y="1.5" width="3" height="10.5" rx="1"></rect><rect x="15" y="0" width="3" height="12" rx="1" opacity="0.4"></rect></svg>
+        <svg width="24" height="12" viewBox="0 0 24 12" fill="none"><rect x="0.5" y="0.5" width="20" height="11" rx="3" stroke="currentColor" opacity="0.5"></rect><rect x="2" y="2" width="16" height="8" rx="1.5" fill="currentColor"></rect><rect x="21.5" y="4" width="1.5" height="4" rx="0.75" fill="currentColor" opacity="0.5"></rect></svg>
+      </span>
+    </div>
+  );
+}
+function CapHomeInd() {
+  return (
+    <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, height: 26, zIndex: 60, display: "flex", justifyContent: "center", alignItems: "flex-end", paddingBottom: 8, pointerEvents: "none" }}>
+      <div style={{ width: 134, height: 5, borderRadius: 100, background: "rgba(15,61,55,0.3)" }}></div>
+    </div>
+  );
+}
+function Scroll({ children }) {
+  return <div style={{ position: "absolute", inset: 0, overflow: "auto" }}>{children}</div>;
+}
+
+// Screen configs ------------------------------------------------------------
+function screenNode(key) {
+  switch (key) {
+    case "home":
+      return { tab: "home", chrome: true, node: <Scroll><HomeScreen open={noop} openChat={noop} openFavorites={noop} goToPlan={noop} goToLib={noop} plan={SAMPLE_ANSWERS} favs={{ omega3: true }} toggleFav={noop} authed={true} planChecked={{}} /></Scroll> };
+    case "lib":
+      return { tab: "lib", chrome: true, node: <Scroll><LibraryScreen open={noop} query={""} setQuery={noop} favs={{ omega3: true }} openFavorites={noop} /></Scroll> };
+    case "detail":
+      return { tab: null, chrome: true, node: <Scroll><DetailScreen id={"omega3"} onBack={noop} added={false} toggleAdd={noop} /></Scroll> };
+    case "chat":
+      return { tab: "chat", chrome: true, node: <ChatShowcase open={noop} /> };
+    case "plan-empty":
+      return { tab: "plan", chrome: true, node: <PlanIntroShowcase onStart={noop} /> };
+    case "plan-anamnese":
+      return { tab: null, chrome: true, node: <AnamneseShowcase /> };
+    case "plan-view":
+      return { tab: "plan", chrome: true, node: <PlanViewShowcase open={noop} /> };
+    case "fav":
+      return { tab: null, chrome: true, node: <FavoritesShowcase open={noop} /> };
+    case "profile":
+      return { tab: "profile", chrome: true, node: <Scroll><ProfileScreen favCount={3} onOpenFavorites={noop} onOpenPlan={noop} /></Scroll> };
+    case "login":
+      return { tab: null, chrome: false, node: <SignInScreen onSignIn={noop} onClose={noop} reason={"Melde dich an, um deinen persönlichen Plan zu nutzen."} /> };
+    default:
+      return { tab: null, chrome: true, node: <div /> };
+  }
+}
+
+function Capture({ screen }) {
+  const { tab, chrome, node } = screenNode(screen);
+  return (
+    <div className="cap-stage">
+      <div className="cap-scaler">
+        <div className="cap-device">
+          {chrome && <CapStatusBar />}
+          {node}
+          {tab && <TabBar tab={tab} setTab={noop} badge={3} authed={true} />}
+          {chrome && <CapHomeInd />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function fitScale() {
+  const pad = 36;
+  const s = Math.min((window.innerHeight - pad) / 840, (window.innerWidth - pad) / 402, 1);
+  document.documentElement.style.setProperty("--cap-scale", s.toFixed(3));
+}
+window.addEventListener("resize", fitScale);
+fitScale();
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+window.__render = (key) => root.render(<Capture screen={key} />);
+window.__render("home");
+</script>
+</body>
+</html>

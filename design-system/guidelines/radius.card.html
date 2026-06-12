@@ -1,0 +1,21 @@
+<!-- @dsCard group="Spacing" viewport="700x190" name="Corner radii" subtitle="8 pills · 14 inputs · 20 cards · 28 modules" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--surface-page); display: flex; gap: 24px; align-items: center; }
+  .item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .box { width: 96px; height: 70px; background: var(--surface-card); border: var(--border-subtle); box-shadow: var(--shadow-soft); }
+  .tok { font-family: var(--font-mono); font-size: 12px; color: var(--text-heading); }
+  .use { font-family: var(--font-primary); font-size: 11px; color: var(--text-muted); }
+</style>
+</head>
+<body>
+  <div class="item"><div class="box" style="border-radius:var(--radius-sm)"></div><div class="tok">sm · 8</div><div class="use">pills</div></div>
+  <div class="item"><div class="box" style="border-radius:var(--radius-md)"></div><div class="tok">md · 14</div><div class="use">inputs</div></div>
+  <div class="item"><div class="box" style="border-radius:var(--radius-lg)"></div><div class="tok">lg · 20</div><div class="use">cards</div></div>
+  <div class="item"><div class="box" style="border-radius:var(--radius-xl)"></div><div class="tok">xl · 28</div><div class="use">modules</div></div>
+</body>
+</html>

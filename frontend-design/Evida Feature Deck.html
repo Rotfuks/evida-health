@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evida — Funktionsüberblick</title>
+
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/fonts.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/colors.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/typography.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/spacing.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/tokens/base.css">
+<link rel="stylesheet" href="_ds/evida-design-system-cdfd863c-c2c5-4801-97c6-bd063dd32af4/styles.css">
+
+<style>
+  deck-stage:not(:defined) { visibility: hidden; }
+  html, body { margin: 0; background: #11201D; }
+
+  :root {
+    --teal: #0F3D37; --dark: #082D29; --off: #F6F5F2; --sage: #9CAF9B;
+    --mist: #DDE8E6; --mono-dark: #3E4043; --graphite: #61666B; --stone: #E7E4DF;
+    --panel: #E9EEEC;
+    --pos: #2F7D5B;
+    --f-ui: var(--font-primary, "Inter", system-ui, sans-serif);
+    --f-body: var(--font-secondary, "Source Sans 3", system-ui, sans-serif);
+    --f-mono: var(--font-mono, "IBM Plex Mono", monospace);
+  }
+
+  deck-stage section { background: var(--off); overflow: hidden; }
+
+  .eyebrow { font-family: var(--f-mono); font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage); margin: 0 0 26px; }
+  .eyebrow .num { color: var(--teal); }
+
+  /* ---- Split feature slide ---- */
+  .split { display: grid; grid-template-columns: 1.02fr 0.98fr; height: 100%; }
+  .split.rev { grid-template-columns: 0.98fr 1.02fr; }
+  .split.rev .col-text { order: 2; }
+  .split.rev .col-img { order: 1; }
+
+  .col-text { padding: 0 130px; display: flex; flex-direction: column; justify-content: center; }
+  .col-text h2 { font-family: var(--f-ui); font-weight: 700; font-size: 66px; line-height: 1.04; letter-spacing: -0.025em; color: var(--teal); margin: 0 0 28px; text-wrap: balance; }
+  .col-text .lead { font-family: var(--f-body); font-size: 29px; line-height: 1.5; color: var(--mono-dark); margin: 0 0 40px; max-width: 620px; }
+
+  .feat { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 20px; }
+  .feat li { display: flex; gap: 16px; align-items: flex-start; font-family: var(--f-ui); font-size: 25px; line-height: 1.4; color: var(--mono-dark); }
+  .feat li .dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: var(--sage); margin-top: 11px; }
+  .feat li b { font-weight: 600; color: var(--teal); }
+
+  .col-img { background: var(--panel); display: flex; align-items: center; justify-content: center; position: relative; }
+  .col-img::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 80% at 50% 12%, rgba(15,61,55,0.06), transparent 62%); }
+  .col-img img { position: relative; height: 84%; width: auto; max-width: 86%; object-fit: contain; }
+
+  /* ---- Title slide ---- */
+  .cover { height: 100%; background: linear-gradient(157deg, var(--teal) 0%, var(--dark) 100%); color: #fff; padding: 0 150px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  .cover .mark { display: flex; align-items: center; gap: 22px; margin-bottom: 56px; }
+  .cover .mark img { width: 92px; height: 92px; border-radius: 24px; }
+  .cover .mark .wm { font-family: var(--f-ui); font-weight: 700; font-size: 58px; letter-spacing: -0.03em; }
+  .cover h1 { font-family: var(--f-ui); font-weight: 700; font-size: 96px; line-height: 1.0; letter-spacing: -0.035em; margin: 0 0 30px; max-width: 1180px; text-wrap: balance; color: #fff; }
+  .cover .sub { font-family: var(--f-body); font-size: 32px; line-height: 1.5; color: rgba(246,245,242,0.82); margin: 0 0 64px; max-width: 880px; }
+  .cover .tags { display: flex; flex-wrap: wrap; gap: 14px; max-width: 1180px; }
+  .cover .tags span { font-family: var(--f-ui); font-weight: 500; font-size: 25px; color: rgba(246,245,242,0.9); border: 1px solid rgba(156,175,155,0.4); border-radius: 999px; padding: 12px 24px; }
+  .cover .ev { position: absolute; bottom: 66px; left: 150px; font-family: var(--f-mono); font-size: 24px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--sage); }
+
+  /* ---- Plan journey slide (3 phones) ---- */
+  .journey { height: 100%; display: flex; flex-direction: column; padding: 96px 120px 80px; box-sizing: border-box; }
+  .journey .top { margin-bottom: 44px; }
+  .journey h2 { font-family: var(--f-ui); font-weight: 700; font-size: 60px; line-height: 1.04; letter-spacing: -0.025em; color: var(--teal); margin: 0 0 18px; }
+  .journey .lead { font-family: var(--f-body); font-size: 27px; line-height: 1.5; color: var(--mono-dark); margin: 0; max-width: 1280px; }
+  .journey .row { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; min-height: 0; }
+  .step { background: var(--panel); border-radius: 24px; display: flex; flex-direction: column; align-items: center; padding: 30px 24px 26px; min-height: 0; position: relative; }
+  .step img { height: 0; flex: 1; min-height: 0; width: auto; max-width: 100%; object-fit: contain; margin-bottom: 22px; }
+  .step .cap { text-align: center; }
+  .step .cap .k { font-family: var(--f-mono); font-size: 24px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sage); display: block; margin-bottom: 9px; }
+  .step .cap .t { font-family: var(--f-ui); font-weight: 600; font-size: 30px; color: var(--teal); }
+
+  /* ---- Closing ---- */
+  .closing { height: 100%; background: linear-gradient(157deg, var(--teal) 0%, var(--dark) 100%); color: #fff; padding: 0 150px; display: flex; flex-direction: column; justify-content: center; }
+  .closing .big { font-family: var(--f-ui); font-weight: 700; font-size: 84px; line-height: 1.05; letter-spacing: -0.03em; margin: 0 0 34px; max-width: 1200px; text-wrap: balance; }
+  .closing .sub { font-family: var(--f-body); font-size: 30px; line-height: 1.55; color: rgba(246,245,242,0.82); margin: 0 0 50px; max-width: 900px; }
+  .closing .row { display: flex; gap: 48px; flex-wrap: wrap; }
+  .closing .row .item { font-family: var(--f-ui); }
+  .closing .row .item .k { font-family: var(--f-mono); font-size: 24px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--sage); display: block; margin-bottom: 10px; }
+  .closing .row .item .v { font-size: 27px; color: #fff; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    [data-deck-active] .col-text > *, [data-deck-active] .cover > *, [data-deck-active] .journey > *, [data-deck-active] .closing > * { animation: rise 0.55s cubic-bezier(0.22,0.61,0.36,1) both; }
+    [data-deck-active] .col-text > *:nth-child(2), [data-deck-active] .journey > *:nth-child(2) { animation-delay: 0.05s; }
+    [data-deck-active] .col-text > *:nth-child(3) { animation-delay: 0.1s; }
+    [data-deck-active] .col-text > *:nth-child(4) { animation-delay: 0.15s; }
+    [data-deck-active] .col-img img { animation: rise 0.6s ease both; animation-delay: 0.08s; }
+  }
+  @keyframes rise { from { transform: translateY(16px); } to { transform: none; } }
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- 1 · Cover -->
+  <section data-label="Cover">
+    <div class="cover">
+      <div class="mark">
+        <img src="assets/evida-app-icon.svg" alt="Evida">
+        <span class="wm">Evida</span>
+      </div>
+      <h1>Funktionsüberblick der App</h1>
+      <p class="sub">Die digitale Orientierungsebene für Supplements — evidenzbasiert, verständlich, alltagstauglich. Ein Rundgang durch die Funktionen des mobilen Frontends.</p>
+      <div class="tags">
+        <span>Start</span><span>Bibliothek</span><span>Supplement-Detail</span><span>Assistent</span><span>Mein Plan</span><span>Favoriten</span><span>Profil</span><span>Zugang</span>
+      </div>
+      <div class="ev">Evidence · Clarity · Empowerment</div>
+    </div>
+  </section>
+
+  <!-- 2 · Home -->
+  <section data-label="Start">
+    <div class="split">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">01</span> · Start</p>
+        <h2>Dein Einstieg &amp; Tagesüberblick</h2>
+        <p class="lead">Die Startseite ist ein ruhiger Navigations-Hub — Suche, Assistent und dein Plan-Status auf einen Blick, statt einer Flut von Empfehlungen.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span><b>Katalogsuche</b> und „Frag den Assistenten" direkt erreichbar</span></li>
+          <li><span class="dot"></span><span><b>Als Nächstes dran</b> — die nächsten Supplements deines Plans</span></li>
+          <li><span class="dot"></span><span><b>Supplement des Tages</b>, täglich wechselnd und direkt merkbar</span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-home.png" alt="Start"></div>
+    </div>
+  </section>
+
+  <!-- 3 · Bibliothek -->
+  <section data-label="Bibliothek">
+    <div class="split rev">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">02</span> · Bibliothek</p>
+        <h2>Der öffentliche Supplement-Katalog</h2>
+        <p class="lead">Alle Supplements mit ihrem Evidenz-Score — durchsuchbar und filterbar. Ohne Konto zugänglich, weil Wissen offen sein soll.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span>Suche nach <b>Ziel, Evidenz oder Risiko</b></span></li>
+          <li><span class="dot"></span><span>Filter: gut belegt · begrenzt · nicht empfohlen</span></li>
+          <li><span class="dot"></span><span>Jeder Eintrag zeigt <b>Score und Verdikt</b></span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-lib.png" alt="Bibliothek"></div>
+    </div>
+  </section>
+
+  <!-- 4 · Supplement-Detail -->
+  <section data-label="Supplement-Detail">
+    <div class="split">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">03</span> · Supplement-Detail</p>
+        <h2>Evidenz, die Vertrauen schafft</h2>
+        <p class="lead">Das Detail führt mit dem Verdikt — nicht nur mit einer Zahl. Score, stützende Faktoren und der Trend ordnen die Studienlage ehrlich ein.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span><b>Verdikt zuerst</b>, der Score als Beleg (z. B. 82/100)</span></li>
+          <li><span class="dot"></span><span><b>Was den Score stützt</b>: Qualität, Konsistenz, Design, Relevanz</span></li>
+          <li><span class="dot"></span><span>Evidenz-Trend über 12 Monate — keine Heilversprechen</span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-detail.png" alt="Supplement-Detail"></div>
+    </div>
+  </section>
+
+  <!-- 5 · Assistent -->
+  <section data-label="Assistent">
+    <div class="split rev">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">04</span> · Evida Assistent</p>
+        <h2>Fragen stellen, Evidenz erhalten</h2>
+        <p class="lead">Der Assistent ordnet die Studienlage auf Basis der Evida-Daten ein — im Chat, in klarer Sprache, mit Verweis auf die Supplements.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span>Natürliche Fragen wie <b>„Was hilft beim Schlaf?"</b></span></li>
+          <li><span class="dot"></span><span>Antworten mit <b>Score-Bezug</b> und Quellen-Chips</span></li>
+          <li><span class="dot"></span><span>Verweist bei medizinischen Fragen an ärztliche Beratung</span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-chat.png" alt="Assistent"></div>
+    </div>
+  </section>
+
+  <!-- 6 · Mein Plan (journey) -->
+  <section data-label="Mein Plan">
+    <div class="journey">
+      <div class="top">
+        <p class="eyebrow"><span class="num">05</span> · Mein Plan</p>
+        <h2>Ein Plan, aus deiner Anamnese</h2>
+        <p class="lead">Ein einziger, persönlicher Plan — erzeugt aus einer kurzen Anamnese. Änderbar, indem du Antworten anpasst; der Plan wird neu erstellt. Kein Experten­wissen nötig.</p>
+      </div>
+      <div class="row">
+        <div class="step"><img src="screenshots/crop-plan-empty.png" alt="Noch kein Plan"><div class="cap"><span class="k">Schritt 1</span><span class="t">Noch kein Plan</span></div></div>
+        <div class="step"><img src="screenshots/crop-plan-anamnese.png" alt="Anamnese"><div class="cap"><span class="k">Schritt 2</span><span class="t">Anamnese-Fragebogen</span></div></div>
+        <div class="step"><img src="screenshots/crop-plan-view.png" alt="Dein Plan"><div class="cap"><span class="k">Schritt 3</span><span class="t">Dein persönlicher Plan</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Favoriten -->
+  <section data-label="Favoriten">
+    <div class="split rev">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">06</span> · Favoriten</p>
+        <h2>Deine gemerkten Supplements</h2>
+        <p class="lead">Eine eigene Liste — unabhängig vom Plan. Merke Supplements, ergänze persönliche Notizen und entdecke Ähnliches.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span>Per <b>Lesezeichen</b> aus dem Detail gemerkt</span></li>
+          <li><span class="dot"></span><span><b>Persönliche Notizen</b> je Supplement — Dosis, Marke, Erfahrung</span></li>
+          <li><span class="dot"></span><span><b>Ähnliche Supplements</b> zum Stöbern</span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-fav.png" alt="Favoriten"></div>
+    </div>
+  </section>
+
+  <!-- 8 · Profil -->
+  <section data-label="Profil">
+    <div class="split">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">07</span> · Profil</p>
+        <h2>Konto, Daten &amp; Zugänge</h2>
+        <p class="lead">Dein Konto-Bereich: Zugriff auf Favoriten und Plan, Datenschutz &amp; Quellen — plus dezente, optionale Partnerangebote.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span>Anmeldung über <b>Google / Apple</b> (OIDC)</span></li>
+          <li><span class="dot"></span><span>Favoriten und Mein Plan schnell erreichbar</span></li>
+          <li><span class="dot"></span><span>Optionale Add-ons: Bluttest, Smartwatch</span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-profile.png" alt="Profil"></div>
+    </div>
+  </section>
+
+  <!-- 9 · Zugang / Login -->
+  <section data-label="Zugang">
+    <div class="split rev">
+      <div class="col-text">
+        <p class="eyebrow"><span class="num">08</span> · Zugang</p>
+        <h2>Öffentlich nutzbar, Login nur bei Bedarf</h2>
+        <p class="lead">Katalog, Detail und Assistent sind ohne Konto offen. Erst beim Speichern, „Mein Plan" oder „Profil" erscheint der Login — kontextbezogen erklärt.</p>
+        <ul class="feat">
+          <li><span class="dot"></span><span><b>Keine eigenen Passwörter</b> — OIDC über Google / Apple</span></li>
+          <li><span class="dot"></span><span>Der Login erklärt, <b>warum</b> er gerade nötig ist</span></li>
+          <li><span class="dot"></span><span>„Weiter ohne Konto" bleibt jederzeit möglich</span></li>
+        </ul>
+      </div>
+      <div class="col-img"><img src="screenshots/crop-login.png" alt="Login"></div>
+    </div>
+  </section>
+
+  <!-- 10 · Closing -->
+  <section data-label="Closing">
+    <div class="closing">
+      <div class="big">Evidenz statt Versprechen. Orientierung statt Überforderung.</div>
+      <p class="sub">Acht Funktionen, ein Prinzip: Menschen helfen, gute Alltagsentscheidungen zu treffen — ohne Hype, mit Entscheidungshoheit.</p>
+      <div class="row">
+        <div class="item"><span class="k">Offen</span><span class="v">Katalog · Detail · Assistent</span></div>
+        <div class="item"><span class="k">Persönlich</span><span class="v">Plan · Favoriten · Profil</span></div>
+        <div class="item"><span class="k">Prinzip</span><span class="v">Evidence · Clarity · Empowerment</span></div>
+      </div>
+    </div>
+  </section>
+
+</deck-stage>
+<script src="deck-stage.js"></script>
+</body>
+</html>

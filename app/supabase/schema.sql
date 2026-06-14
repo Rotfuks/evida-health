@@ -1,18 +1,23 @@
 -- ============================================================================
 -- Evida Health — full database setup (single file)
 -- ============================================================================
--- Run ONCE in the Supabase SQL editor on a fresh project to create the entire
--- schema: the public supplement catalog (+ 20-row seed), the personal tables
--- (favorites, plans, plan_checks) with foreign keys to the catalog, and the
--- plan engine's config + 17 rules.
+-- Run ONCE in the Supabase SQL editor on a fresh project. This is the SINGLE
+-- source of truth — no migration sequence to apply afterwards. It creates the
+-- entire schema and seeds a clean, demo-ready starting state:
+--   • the public supplement catalog (20-row seed),
+--   • the personal tables (favorites, plans, plan_checks) with FKs to the catalog,
+--   • the plan engine's config + 17 rules,
+--   • the admin workflow (stages, provenance, the admins allowlist + is_admin()),
+--   • a demo curation state (§9): verified rows with a varied provenance trail,
+--     one supplement + one rule in "review", and one draft of each.
 --
 -- Everything is idempotent (create-if-not-exists / on-conflict / add-column-
--- if-not-exists), so it is safe to re-run. After running, allow PostgREST ~30s
--- to refresh its schema cache before the app sees new tables/columns.
+-- if-not-exists / deterministic), so it is safe to re-run. After running, allow
+-- PostgREST ~30s to refresh its schema cache before the app sees new tables/columns.
 --
--- This consolidates the original step-by-step migrations 0001–0007 into one
--- file (kept in the order they must run — the catalog exists before the foreign
--- keys that reference it). See app/DATA-MODEL.md for a column-level reference.
+-- This consolidates all step-by-step migrations into one file (kept in the order
+-- they must run — the catalog exists before the foreign keys and demo state that
+-- reference it). See app/DATA-MODEL.md for a column-level reference.
 --
 -- RLS summary:
 --   • favorites / plans / plan_checks      → private, scoped to auth.uid()
@@ -411,3 +416,172 @@ update public.plan_config set per_goal_limit = 1 where id = 1;
 -- Run after 0004. Idempotent.
 alter table public.plan_config add column if not exists multi_goal_bonus numeric not null default 10;
 update public.plan_config set multi_goal_bonus = 10 where id = 1;
+
+
+-- ----------------------------------------------------------------------------
+-- 8. Admin workflow: status/verification + admins allowlist + write RLS
+-- ----------------------------------------------------------------------------
+
+create table if not exists public.admins (
+  email    text primary key,
+  added_at timestamptz not null default now()
+);
+alter table public.admins enable row level security;
+
+-- SECURITY DEFINER so it can read the allowlist regardless of RLS (no recursion).
+create or replace function public.is_admin() returns boolean
+  language sql stable security definer set search_path = public as $$
+  select exists (
+    select 1 from public.admins a
+    where lower(a.email) = lower(auth.jwt() ->> 'email')
+  );
+$$;
+
+drop policy if exists "admins read" on public.admins;
+create policy "admins read" on public.admins for select using (public.is_admin());
+-- No write policy → manage the allowlist from the Supabase SQL editor only.
+
+-- Seed the curator allowlist. Replace the placeholder with your real curator email
+-- (or run this insert from the Supabase SQL editor at deploy time — see DEPLOY.md Part B).
+insert into public.admins (email) values ('curator@example.com')
+  on conflict (email) do nothing;
+
+-- ── 2. Workflow columns on supplements ─────────────────────────────────────
+-- Add stage defaulting to 'verified' so existing live rows stay published, then
+-- switch the default to 'draft' for future (admin-created) rows.
+alter table public.supplements add column if not exists stage       text not null default 'verified';
+alter table public.supplements alter column stage set default 'draft';
+alter table public.supplements add column if not exists updated_by  text;
+alter table public.supplements add column if not exists verified_by text;
+alter table public.supplements add column if not exists verified_at timestamptz;
+
+-- ── 3. Workflow columns on plan_rules (+ "active ⇒ verified" guard) ─────────
+alter table public.plan_rules add column if not exists stage       text not null default 'verified';
+alter table public.plan_rules alter column stage set default 'draft';
+alter table public.plan_rules alter column active set default false;     -- new rules start inactive
+alter table public.plan_rules add column if not exists updated_by  text;
+alter table public.plan_rules add column if not exists verified_by text;
+alter table public.plan_rules add column if not exists verified_at timestamptz;
+alter table public.plan_rules drop constraint if exists plan_rules_active_verified;
+alter table public.plan_rules add constraint plan_rules_active_verified
+  check (active = false or stage = 'verified');
+
+-- ── 4. plan_config → 'live' + 'draft' variants ─────────────────────────────
+alter table public.plan_config drop constraint if exists plan_config_singleton;
+alter table public.plan_config add column if not exists variant     text;
+alter table public.plan_config add column if not exists stage       text not null default 'verified';
+alter table public.plan_config add column if not exists verified_by text;
+alter table public.plan_config add column if not exists verified_at timestamptz;
+update public.plan_config set variant = 'live' where id = 1 and variant is null;
+-- editable draft copy of the live config
+insert into public.plan_config (id, excluded_levels, max_supplements, per_goal_limit, multi_goal_bonus,
+       dedup_by, prioritize_by, enforce_goal_relevance, enforce_diet, enforce_allergens,
+       dosing_personalized, activity_high_multiplier, variant, stage)
+  select 2, excluded_levels, max_supplements, per_goal_limit, multi_goal_bonus,
+       dedup_by, prioritize_by, enforce_goal_relevance, enforce_diet, enforce_allergens,
+       dosing_personalized, activity_high_multiplier, 'draft', 'draft'
+  from public.plan_config where id = 1
+  on conflict (id) do nothing;
+create unique index if not exists plan_config_variant_uidx on public.plan_config (variant);
+
+-- ── 5. RLS: public reads only verified/live; admins read all + write ───────
+-- supplements
+drop policy if exists "public read"          on public.supplements;
+drop policy if exists "read verified or admin" on public.supplements;
+create policy "read verified or admin" on public.supplements
+  for select using (stage = 'verified' or public.is_admin());
+drop policy if exists "admin write" on public.supplements;
+create policy "admin write" on public.supplements
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- plan_rules
+drop policy if exists "public read"          on public.plan_rules;
+drop policy if exists "read verified or admin" on public.plan_rules;
+create policy "read verified or admin" on public.plan_rules
+  for select using (stage = 'verified' or public.is_admin());
+drop policy if exists "admin write" on public.plan_rules;
+create policy "admin write" on public.plan_rules
+  for all using (public.is_admin()) with check (public.is_admin());
+
+-- plan_config
+drop policy if exists "public read"     on public.plan_config;
+drop policy if exists "read live or admin" on public.plan_config;
+create policy "read live or admin" on public.plan_config
+  for select using (variant = 'live' or public.is_admin());
+drop policy if exists "admin write" on public.plan_config;
+create policy "admin write" on public.plan_config
+  for all using (public.is_admin()) with check (public.is_admin());
+
+
+-- ============================================================================
+-- 9. Demo curation state (so the admin console shows a lived-in workflow)
+-- ============================================================================
+-- Gives the Kuratoren-Konsole a realistic starting point: a varied provenance
+-- trail on verified rows, one supplement + one rule "in review", and one draft
+-- of each — i.e. all three workflow stages (draft → review → verified) present.
+-- Deterministic (hash of the id, not random()) and on-conflict-safe, so re-running
+-- this file reproduces the exact same state. Provenance names are illustrative.
+--
+-- Curators pool: Dr. Katharina Berg · Sophie Lorenz · Dr. Aylin Demir ·
+--                Marco Frank · Dr. Jonas Weiß. Dates spread over ~Apr–Jun 2026.
+
+-- 9a. Put one supplement + one rule into "review" (the Prüf-Warteschlange).
+--   • berberin: no other supplement references it in recos, so hiding it can't
+--     create a dangling recommendation in the customer app.
+--   • age_60 rule: also set inactive — the DB guard requires active ⇒ verified.
+update public.supplements set stage = 'review', verified_by = null, verified_at = null
+where id = 'berberin';
+update public.plan_rules set stage = 'review', active = false, verified_by = null, verified_at = null
+where id = 'age_60';
+
+-- 9b. Stamp a provenance trail on the verified catalog + rules (curator + date
+--     from the id hash), and an editor (no verifier yet) on the review rows.
+update public.supplements set
+  verified_by = (array['Dr. Katharina Berg','Sophie Lorenz','Dr. Aylin Demir','Marco Frank','Dr. Jonas Weiß'])[1 + (abs(hashtext(id)) % 5)],
+  updated_by  = (array['Dr. Katharina Berg','Sophie Lorenz','Dr. Aylin Demir','Marco Frank','Dr. Jonas Weiß'])[1 + (abs(hashtext(id)) % 5)],
+  verified_at = date '2026-04-01' + ((abs(hashtext(id)) % 72) * interval '1 day'),
+  updated_at  = date '2026-04-01' + ((abs(hashtext(id)) % 72) * interval '1 day')
+where stage = 'verified';
+update public.supplements set
+  updated_by = 'Sophie Lorenz', updated_at = date '2026-06-10', verified_by = null, verified_at = null
+where stage = 'review';
+update public.plan_rules set
+  verified_by = (array['Dr. Katharina Berg','Sophie Lorenz','Dr. Aylin Demir','Marco Frank','Dr. Jonas Weiß'])[1 + (abs(hashtext(id)) % 5)],
+  updated_by  = (array['Dr. Katharina Berg','Sophie Lorenz','Dr. Aylin Demir','Marco Frank','Dr. Jonas Weiß'])[1 + (abs(hashtext(id)) % 5)],
+  verified_at = date '2026-04-01' + ((abs(hashtext(id)) % 72) * interval '1 day'),
+  updated_at  = date '2026-04-01' + ((abs(hashtext(id)) % 72) * interval '1 day')
+where stage = 'verified';
+update public.plan_rules set
+  updated_by = 'Marco Frank', updated_at = date '2026-06-11', verified_by = null, verified_at = null
+where stage = 'review';
+update public.plan_config set
+  verified_by = 'Dr. Katharina Berg', verified_at = date '2026-05-28', updated_at = date '2026-05-28'
+where stage = 'verified' and variant = 'live';
+
+-- 9c. One draft supplement + one draft rule (work-in-progress, no verifier).
+--     Drafts are private: the customer app never sees them (RLS shows only verified).
+insert into public.supplements
+  (id, sort, name, score, level, status, goals, factors, studies, p, trend, dose, "time", note, func, recos,
+   category, min_diet, allergens, pregnancy, med_interaction, min_age,
+   dose_value, dose_unit, dose_basis, dose_per_kg, dose_min, dose_max,
+   stage, updated_by, updated_at, verified_by, verified_at)
+values
+  ('vitc', 21, 'Vitamin C', 58, 'limited', 'Begrenzte Evidenz',
+   '["Immunsystem","Haut"]', '[["Studienqualität",60],["Konsistenz",54],["Studiendesign",56],["Relevanz",62]]',
+   130, '0.050', '[50,52,54,55,57,58]', '500 mg', 'morning',
+   'Hinweise auf eine kürzere Erkältungsdauer; ein breiter Nutzen bei Gesunden ist begrenzt belegt.',
+   'Wasserlösliches Antioxidans; unterstützt Immunfunktion, Kollagenbildung und die Eisenaufnahme.',
+   '[]',
+   'vitamin', 'vegan', '[]', 'safe', false, 0,
+   500, 'mg', 'fixed', null, null, 1000,
+   'draft', 'Sophie Lorenz', date '2026-06-12', null, null)
+on conflict (id) do nothing;
+
+insert into public.plan_rules
+  (id, active, priority, kind, cond, target, weight, reason, dose_mod,
+   stage, updated_by, updated_at, verified_by, verified_at)
+values
+  ('smoker_vitc', false, 25, 'include', '{"smoking":["Ja"]}', '["vitc"]', 5,
+   'Rauchen erhöht den Vitamin-C-Bedarf — als Kandidat aufnehmen.', null,
+   'draft', 'Marco Frank', date '2026-06-12', null, null)
+on conflict (id) do nothing;

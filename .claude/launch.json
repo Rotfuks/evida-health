@@ -12,6 +12,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "app", "run", "preview", "--", "--port", "4173"],
       "port": 4173
+    },
+    {
+      "name": "evida-admin-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "admin", "run", "dev"],
+      "port": 5174
     }
   ]
 }

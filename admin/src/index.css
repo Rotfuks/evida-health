@@ -1,0 +1,66 @@
+/* Admin shell base styling — ported from the prototype index.html.
+   DS tokens (colors, fonts, spacing, semantic vars) come from ./ds/styles.css. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+body {
+  background: var(--evida-off-white);
+}
+#root {
+  min-height: 100vh;
+}
+* {
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Quiet, branded scrollbars */
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(15, 61, 55, 0.16);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 61, 55, 0.28);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: var(--font-primary);
+}
+textarea {
+  font-family: var(--font-secondary);
+}
+
+@keyframes evFadeUp {
+  from { transform: translateY(9px); }
+  to { transform: none; }
+}
+@keyframes evFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes evScaleIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes evDots {
+  0%, 80%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+.ev-fade-up { animation: evFadeUp 360ms var(--ease-out); }
+.ev-fade { animation: evFade 240ms var(--ease-out); }

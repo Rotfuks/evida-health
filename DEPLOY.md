@@ -1,9 +1,22 @@
-# Evida Health — Vercel Deployment Checklist (Phase 6)
+# Evida Health — Vercel Deployment Checklist
+
+Two independent Vercel projects from **one** repo, on two subdomains:
+
+| Part | App | Root dir | Domain |
+|---|---|---|---|
+| **A** (Phase 6) | Customer PWA + `/api/chat` | `app` | `app.evida-health.de` |
+| **B** (Phase 7) | Admin console + `/api/admin-chat` | `admin` | `admin.evida-health.de` |
+
+Both share the **same Supabase project**. Assumes Supabase is set up and
+[`app/supabase/schema.sql`](app/supabase/schema.sql) (a single file — no migration sequence)
+has been run, and you have an OpenRouter key (see [`PHASE-0-CHECKLIST.md`](PHASE-0-CHECKLIST.md)).
+
+---
+
+# Part A — Customer PWA (`app.evida-health.de`)
 
 Deploys the PWA **and** the `/api/chat` function together in one Vercel project, on the
-custom domain **`app.evida-health.de`**. Assumes Supabase is set up and
-[`app/supabase/schema.sql`](app/supabase/schema.sql) has been run, and you have an
-OpenRouter key (see [`PHASE-0-CHECKLIST.md`](PHASE-0-CHECKLIST.md)).
+custom domain **`app.evida-health.de`**.
 
 ---
 
@@ -63,6 +76,62 @@ In **Project → Settings → Environment Variables**, add for **Production** (a
 - [ ] **Google login** works *(only for OAuth "test users" while the consent screen is in testing — the shared email/password account covers everyone else)*.
 - [ ] **Chat** returns a real grounded answer (confirms `/api/chat` + `ALLOWED_ORIGINS`).
 - [ ] **Install as PWA**: phone browser → "Add to Home Screen" → launches full-screen.
+
+---
+
+# Part B — Admin console (`admin.evida-health.de`)
+
+The Kuratoren-Konsole is a **second Vercel project from the same repo**, rooted at
+`admin/`. It talks to the **same Supabase database** as the customer app and ships its own
+LLM proxy `/api/admin-chat`. It is **email/password only — no Google OAuth** — so there is
+no OAuth wiring to do here.
+
+### B1. Pre-req — the curator account must be an allowlisted admin
+Writes are gated by the `is_admin()` SECURITY DEFINER function, which checks the `admins`
+table. [`schema.sql`](app/supabase/schema.sql) seeds it with a **placeholder** email — pick your
+**real** curator address and use it consistently below. So:
+- [ ] **Supabase → Authentication → Users → Add user** → create your curator email
+  (e.g. `curator@yourdomain.tld`) with a password (this is the curator login). *(Auto-confirm the email.)*
+- [ ] Put that same address in the `admins` table:
+  `insert into public.admins (email) values ('<your-curator-email>') on conflict (email) do nothing;`
+  (and remove the placeholder row if you like: `delete from public.admins where email = 'curator@example.com';`).
+- [ ] *(Optional, for the verification trail)* set a **Display name** on the user
+  (Authentication → Users → the user → user metadata `display_name`), since the workflow
+  records `verified_by` from the signed-in curator's name.
+
+### B2. Import the admin project in Vercel
+- [ ] <https://vercel.com> → **Add New… → Project** → import the **same** `Rotfuks/evida-health` repo again.
+- [ ] **Root Directory: `admin`** ← important (the Vite app + `api/admin-chat.js` live there).
+- [ ] Framework Preset: **Vite** (auto-detected). Build `npm run build`, output `dist`.
+- [ ] No `vercel.json` needed — Vercel serves `dist/` statically and auto-detects
+  `admin/api/admin-chat.js` as a serverless function at `/api/admin-chat`.
+
+### B3. Environment variables (admin project)
+In **Project → Settings → Environment Variables**, add for **Production**:
+
+| Key | Value | Notes |
+|---|---|---|
+| `VITE_SUPABASE_URL` | your Supabase project URL | same project as the app |
+| `VITE_SUPABASE_ANON_KEY` | Supabase anon key | safe to expose (RLS + `is_admin()` protect writes) |
+| `OPENROUTER_API_KEY` | your OpenRouter key | **secret** — used only by `/api/admin-chat` |
+| `OPENROUTER_MODEL` | `google/gemma-4-31b-it:free` | swap the model here anytime |
+| `ALLOWED_ORIGINS` | `https://admin.evida-health.de` | lets the assistant function accept requests from the admin domain |
+
+- [ ] All five added (Production).
+
+### B4. Deploy + custom domain
+- [ ] **Deploy** → default `https://evida-health-admin-xxxx.vercel.app`.
+- [ ] **Settings → Domains → Add** → `admin.evida-health.de`.
+- [ ] At your DNS provider for `evida-health.de`: Type **CNAME**, Name/Host **`admin`**,
+  Value **`cname.vercel-dns.com`** (use the exact target Vercel shows). Vercel auto-issues HTTPS once it resolves.
+- [ ] Set `admin.evida-health.de` as the **Production** domain.
+
+### B5. Verify on https://admin.evida-health.de
+- [ ] Login screen shows **email/password only** (no Google button).
+- [ ] Sign in as your curator account → dashboard loads the live catalog, rules and config.
+- [ ] A non-admin account is **rejected** ("Kein Zugriff …") — confirms the `is_admin()` gate.
+- [ ] Edit a supplement / rule → **Verifizieren & veröffentlichen** → the change appears in the customer app (RLS shows only verified/live).
+- [ ] Open an editor → the **Assistent** returns a suggestion (confirms `/api/admin-chat` + `ALLOWED_ORIGINS`); if the free model is rate-limited it falls back to a scripted reply.
 
 ---
 

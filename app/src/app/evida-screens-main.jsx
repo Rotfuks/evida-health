@@ -372,16 +372,21 @@ function ProfileScreen({ favCount, onOpenFavorites, onOpenPlan, user, onSignOut 
         {/* Partner offers — lightweight surface */}
         <div style={{ fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 15, color: "var(--evida-graphite)", margin: "4px 2px 10px", letterSpacing: "-0.01em" }}>Partnerangebote</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {[["Bluttest buchen", "Werte messen, Auswahl schärfen", IcDroplet], ["Smartwatch entdecken", "Trends im Alltag verfolgen", IcWatch]].map(([t, d, Ic]) => (
-            <ECard key={t} interactive style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 14 }}>
-              <div style={{ width: 40, height: 40, borderRadius: 12, background: "var(--evida-soft-mist)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--evida-deep-teal)", flex: "none" }}><Ic size={20} /></div>
-              <div style={{ flex: 1 }}>
-                <div style={{ fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 15, color: "var(--evida-deep-teal)" }}>{t}</div>
-                <div style={{ fontFamily: "var(--font-secondary)", fontSize: 12.5, color: "var(--evida-graphite)" }}>{d}</div>
-              </div>
-              <span style={{ color: "var(--evida-graphite)" }}><IcArrowUR size={18} /></span>
-            </ECard>
-          ))}
+          {[["Bluttest buchen", "Werte messen, Auswahl schärfen", IcDroplet, "https://prevent-app.com/"], ["Smartwatch entdecken", "Trends im Alltag verfolgen", IcWatch, null]].map(([t, d, Ic, href]) => {
+            const card = (
+              <ECard interactive style={{ padding: "14px 16px", display: "flex", alignItems: "center", gap: 14 }}>
+                <div style={{ width: 40, height: 40, borderRadius: 12, background: "var(--evida-soft-mist)", display: "inline-flex", alignItems: "center", justifyContent: "center", color: "var(--evida-deep-teal)", flex: "none" }}><Ic size={20} /></div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 15, color: "var(--evida-deep-teal)" }}>{t}</div>
+                  <div style={{ fontFamily: "var(--font-secondary)", fontSize: 12.5, color: "var(--evida-graphite)" }}>{d}</div>
+                </div>
+                <span style={{ color: "var(--evida-graphite)" }}><IcArrowUR size={18} /></span>
+              </ECard>
+            );
+            return href
+              ? <a key={t} href={href} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>{card}</a>
+              : <React.Fragment key={t}>{card}</React.Fragment>;
+          })}
         </div>
 
         <button onClick={onSignOut} style={{ width: "100%", marginTop: 20, background: "transparent", border: "var(--border-subtle)", borderRadius: "var(--radius-md)", padding: "13px 0", cursor: "pointer", fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 15, color: "var(--evida-risk)" }}>

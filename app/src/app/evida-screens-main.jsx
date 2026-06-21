@@ -533,7 +533,7 @@ function EvidaApp({ initialAuthed = false, initialTab = "home", initialFavs = []
     screen = <ProfileScreen favCount={favIds.length} onOpenFavorites={openFavorites} onOpenPlan={() => requestTab("plan")} user={user} onSignOut={signOut} />;
   }
 
-  const chromeless = route !== null || detail;
+  const chromeless = route !== null;
   return (
     <div style={{ position: "relative", height: "100%", background: "var(--evida-off-white)", overflow: "hidden" }}>
       <div style={{ height: "100%", overflow: "auto" }}>{screen}</div>

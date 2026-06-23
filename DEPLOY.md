@@ -114,10 +114,12 @@ In **Project → Settings → Environment Variables**, add for **Production**:
 | `VITE_SUPABASE_URL` | your Supabase project URL | same project as the app |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon key | safe to expose (RLS + `is_admin()` protect writes) |
 | `OPENROUTER_API_KEY` | your OpenRouter key | **secret** — used only by `/api/admin-chat` |
-| `OPENROUTER_MODEL` | `google/gemma-4-31b-it:free` | swap the model here anytime |
+| `OPENROUTER_MODEL` | `google/gemma-4-31b-it` | paid tier (needs OpenRouter credit); `…:free` is rate-limited |
+| `OPENPROMETHEUS_API_KEY` | your Open Prometheus key | **secret** — grounds the assistant in cited evidence; if unset, it degrades to LLM-only |
+| `OPENPROMETHEUS_URL` | `https://mcp.openprometheus.com/` | optional — MCP endpoint (defaults to this) |
 | `ALLOWED_ORIGINS` | `https://admin.evida-health.de` | lets the assistant function accept requests from the admin domain |
 
-- [ ] All five added (Production).
+- [ ] All added (Production). `OPENPROMETHEUS_API_KEY` is required for cited evidence; without it the assistant still works (LLM-only).
 
 ### B4. Deploy + custom domain
 - [ ] **Deploy** → default `https://evida-health-admin-xxxx.vercel.app`.
@@ -131,7 +133,8 @@ In **Project → Settings → Environment Variables**, add for **Production**:
 - [ ] Sign in as your curator account → dashboard loads the live catalog, rules and config.
 - [ ] A non-admin account is **rejected** ("Kein Zugriff …") — confirms the `is_admin()` gate.
 - [ ] Edit a supplement / rule → **Verifizieren & veröffentlichen** → the change appears in the customer app (RLS shows only verified/live).
-- [ ] Open an editor → the **Assistent** returns a suggestion (confirms `/api/admin-chat` + `ALLOWED_ORIGINS`); if the free model is rate-limited it falls back to a scripted reply.
+- [ ] Open an editor → the **Assistent** returns a suggestion (confirms `/api/admin-chat` + `ALLOWED_ORIGINS`); if the free model is rate-limited it shows an **error message** (status + detail), not a fake reply.
+- [ ] Ask a biomedical question (e.g. „Evidenz für Kreatin?") → the reply cites `[n]` and a **Quellen** list appears (confirms `OPENPROMETHEUS_API_KEY`). Takes ~20s — the evidence pipeline runs first.
 
 ---
 

@@ -66,22 +66,27 @@ function AssistantPanel({ domain, schema, getValues, onApply, intro, quickPrompt
         ...history,
         { role: "user", content: q },
       ];
-      let out;
       const res = await fetch("/api/admin-chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: msgs }),
+        body: JSON.stringify({ messages: msgs, query: q, domain }),
       });
       if (res.ok) {
         const data = await res.json();
-        out = parseResponse(data.text || "");
+        const out = parseResponse(data.text || "");
+        const evidence = data.evidence || "skipped"; // "ok" | "no_match" | "error" | "skipped"
+        // Show only sources the reply actually cites [n]; on failed retrieval, none.
+        const cited = new Set((out.reply.match(/\[(\d+)\]/g) || []).map((s) => Number(s.replace(/\D/g, ""))));
+        const all = Array.isArray(data.sources) ? data.sources : [];
+        const sources = evidence === "ok" ? (cited.size ? all.filter((s) => cited.has(s.n)) : all) : [];
+        setMessages((m) => [...m, { role: "assistant", text: out.reply, suggestions: out.suggestions || [], sources, evidence, raw: JSON.stringify(out) }]);
       } else {
-        out = fallbackReply(q, domain, getValues()); // proxy unreachable/blocked → scripted reply
+        // Internal employee tool: surface the real error instead of faking a reply.
+        const err = await errorFromResponse(res);
+        setMessages((m) => [...m, { role: "assistant", error: true, text: err.text, detail: err.detail }]);
       }
-      setMessages((m) => [...m, { role: "assistant", text: out.reply, suggestions: out.suggestions || [], raw: JSON.stringify(out) }]);
     } catch (e) {
-      const out = fallbackReply(q, domain, getValues());
-      setMessages((m) => [...m, { role: "assistant", text: out.reply, suggestions: out.suggestions || [], raw: JSON.stringify(out) }]);
+      setMessages((m) => [...m, { role: "assistant", error: true, text: "Verbindung zum Assistenten fehlgeschlagen — er konnte nicht erreicht werden.", detail: `Netzwerkfehler · ${String((e && e.message) || e)}` }]);
     } finally { setBusy(false); }
   }
 
@@ -98,10 +103,10 @@ function AssistantPanel({ domain, schema, getValues, onApply, intro, quickPrompt
         <span style={{ width: 38, height: 38, flex: "none", borderRadius: "var(--radius-md)", background: "var(--evida-deep-teal)", color: "var(--evida-sage)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}><Ic.sparkles size={20} /></span>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 15.5, color: "var(--text-heading)" }}>Evida Assistent</div>
-          <div style={{ fontFamily: "var(--font-primary)", fontSize: 12, color: "var(--text-muted)" }}>Recherchiert &amp; schlägt Feldwerte vor</div>
+          <div style={{ fontFamily: "var(--font-primary)", fontSize: 12, color: "var(--text-muted)" }}>Belegte Evidenz &amp; Feldwert-Vorschläge</div>
         </div>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--text-muted)", background: "var(--surface-muted)", borderRadius: "var(--radius-pill)", padding: "4px 9px" }}>
-          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--evida-positive)" }} /> LLM
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--text-muted)", background: "var(--surface-muted)", borderRadius: "var(--radius-pill)", padding: "4px 9px" }} title="Antworten werden mit zitierter Evidenz aus Open Prometheus belegt">
+          <span style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--evida-positive)" }} /> LLM + Open Prometheus
         </span>
       </div>
 
@@ -154,9 +159,46 @@ function Message({ m, applySuggestion, applied, idx }) {
       <div className="ev-fade-up" style={{ alignSelf: "flex-end", maxWidth: "85%", background: "var(--evida-deep-teal)", color: "#fff", borderRadius: "16px 16px 4px 16px", padding: "10px 14px", fontFamily: "var(--font-secondary)", fontSize: 14.5, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>{m.text}</div>
     );
   }
+  if (m.error) {
+    return (
+      <div className="ev-fade-up" style={{ alignSelf: "flex-start", maxWidth: "92%", display: "flex", gap: 10, background: "var(--evida-risk-soft)", border: "1px solid var(--evida-risk)", borderRadius: "16px 16px 16px 4px", padding: "11px 14px" }}>
+        <span style={{ flex: "none", color: "var(--evida-risk)", marginTop: 1 }}><window.Ic.alert size={17} /></span>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ fontFamily: "var(--font-primary)", fontWeight: 600, fontSize: 13.5, color: "var(--evida-risk)", marginBottom: 3 }}>Assistent nicht verfügbar</div>
+          <div style={{ fontFamily: "var(--font-secondary)", fontSize: 14, lineHeight: 1.5, color: "var(--text-body)", whiteSpace: "pre-wrap" }}>{m.text}</div>
+          {m.detail && <div style={{ fontFamily: "var(--font-mono)", fontSize: 11.5, lineHeight: 1.45, color: "var(--text-muted)", marginTop: 7, whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{m.detail}</div>}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="ev-fade-up" style={{ alignSelf: "flex-start", maxWidth: "92%", display: "flex", flexDirection: "column", gap: 8 }}>
       <div style={{ background: "var(--surface-info)", color: "var(--text-body)", borderRadius: "16px 16px 16px 4px", padding: "11px 15px", fontFamily: "var(--font-secondary)", fontSize: 14.5, lineHeight: 1.55, whiteSpace: "pre-wrap" }}>{m.text}</div>
+      {(m.evidence === "no_match" || m.evidence === "error") && (
+        <div style={{ display: "flex", gap: 7, alignItems: "flex-start", paddingLeft: 4, fontFamily: "var(--font-primary)", fontSize: 11.5, lineHeight: 1.45, color: "var(--text-muted)" }}>
+          <span style={{ color: "var(--evida-risk)", flex: "none", marginTop: 1 }}><window.Ic.alert size={13} /></span>
+          <span>{m.evidence === "error"
+            ? "Open Prometheus war nicht erreichbar — Antwort ohne belegte Quellen, bitte eigenständig prüfen."
+            : "Open Prometheus lieferte keine passende Evidenz — Antwort ohne belegte Quellen, bitte eigenständig prüfen."}</span>
+        </div>
+      )}
+      {m.sources && m.sources.length > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 5, paddingLeft: 4 }}>
+          <div className="eyebrow" style={{ fontSize: 10.5, marginBottom: 1 }}>Quellen · Open Prometheus</div>
+          {m.sources.map((s) => {
+            const refText = s.doi ? s.ref.replace(/\s*DOI:\s*\S+\s*$/i, "") : s.ref;
+            return (
+              <div key={s.n} style={{ display: "flex", gap: 6, fontFamily: "var(--font-primary)", fontSize: 11.5, lineHeight: 1.45, color: "var(--text-muted)" }}>
+                <span style={{ fontFamily: "var(--font-mono)", flex: "none", color: "var(--text-heading)" }}>[{s.n}]</span>
+                <span style={{ minWidth: 0 }}>
+                  {refText}
+                  {s.doi && <> · <a href={`https://doi.org/${s.doi}`} target="_blank" rel="noopener noreferrer" style={{ color: "var(--evida-deep-teal)", textDecoration: "none" }}>doi.org/{s.doi}</a></>}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {m.suggestions && m.suggestions.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 7, paddingLeft: 4 }}>
           {m.suggestions.map((s, j) => {
@@ -197,19 +239,27 @@ function parseResponse(resp) {
   }
 }
 
-/* Scripted fallback so the prototype is useful offline / without an LLM. */
-function fallbackReply(q, domain, vals) {
-  const lc = q.toLowerCase();
-  if (domain === "supplement") {
-    if (/omega|fisch/.test(lc)) return { reply: "Omega-3 (EPA/DHA) ist für Herz- und Entzündungsziele gut belegt. Achte auf Reinheit und Dosierung; bei Fisch-Allergie kennzeichnen.", suggestions: [{ field: "goals", label: "Ziele", value: ["Herz", "Entzündungsbalance", "Gehirn"] }, { field: "level", label: "Evidenzstufe", value: "strong" }] };
-    if (/dosis|dosier|mg|menge/.test(lc)) return { reply: "Als grobe, zu kuratierende Orientierung: viele Mikronährstoffe liegen im niedrigen mg-Bereich, fettlösliche Vitamine in IE. Bitte gegen die Studienlage prüfen.", suggestions: [{ field: "time", label: "Einnahmezeit", value: "morning" }] };
-    if (/evidenz|score|studien|beleg/.test(lc)) return { reply: "Der Evidenz-Score bündelt Studienqualität, Konsistenz, Studiendesign und Zielrelevanz. ≥66 gilt als gut belegt, 40–65 als begrenzt, darunter als nicht empfohlen.", suggestions: [] };
-    return { reply: "Ich kann dir bei Zielen, Evidenz-Einordnung, Dosierung und Sicherheitshinweisen für diesen Eintrag helfen. Frag mich z. B. nach der typischen Studienlage.", suggestions: [] };
+/* Internal tool → surface the real error (status + backend message/detail) so a
+   curator can tell whether it's a rate-limit, a missing key, or the service down. */
+async function errorFromResponse(res) {
+  let error = "", detail = "";
+  try {
+    const o = await res.json();
+    error = o.error || "";
+    detail = o.detail || "";
+  } catch {
+    try { detail = (await res.text()).slice(0, 400); } catch { /* ignore */ }
   }
-  if (/vegan|b12|ernähr/.test(lc)) return { reply: "Klassische Regel: Bei veganer Ernährung B12 erzwingen (kind=include). Bedingung Ernährung=Vegan, Ziel-Supplement b12.", suggestions: [{ field: "kind", label: "Art", value: "include" }, { field: "reason", label: "Begründung", value: "Bei veganer Ernährung ist Vitamin B12 nahezu immer supplementierungsbedürftig." }] };
-  if (/boost|gewicht|ranking/.test(lc)) return { reply: "Ein Boost hebt das Ranking passender Supplemente an, ohne sie zu erzwingen. Übliche Gewichte liegen zwischen 4 und 10; negative Werte deprioritisieren.", suggestions: [{ field: "kind", label: "Art", value: "boost" }, { field: "weight", label: "Gewicht", value: 6 }] };
-  if (/flag|hinweis|warn/.test(lc)) return { reply: "Ein Flag erzeugt einen Plan-Hinweis ohne Auswahländerung — z. B. Schwangerschaft oder Medikation. Bedingung setzen, target leer lassen.", suggestions: [{ field: "kind", label: "Art", value: "flag" }] };
-  return { reply: "Ich helfe dir, die Regel zu formulieren: Bedingung (Profilfeld), Art (include/boost/flag/dose), Ziel-Supplemente und eine klare Begründung. Was soll die Regel bewirken?", suggestions: [] };
+  const labels = {
+    400: "Ungültige Anfrage.",
+    403: "Zugriff verweigert (Origin nicht erlaubt).",
+    429: "Zu viele Anfragen — Rate-Limit erreicht. Bitte kurz warten.",
+    500: "Server nicht konfiguriert (fehlender API-Schlüssel?).",
+    502: "Upstream-Fehler — LLM oder Evidenz-Dienst nicht erreichbar.",
+  };
+  const text = error || labels[res.status] || `Unerwarteter Fehler (HTTP ${res.status}).`;
+  const detailLine = [`HTTP ${res.status}`, detail].filter(Boolean).join(" · ");
+  return { text, detail: detailLine };
 }
 
 Object.assign(window, { AssistantPanel });

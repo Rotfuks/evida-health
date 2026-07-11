@@ -19,10 +19,10 @@ const RL_MAX = 20;
 const hits = new Map();
 
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY;
-const MODEL = process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it";
+const MODEL = process.env.OPENROUTER_MODEL; // set in .env.local / Vercel env — never hardcoded
 
 const OP_KEY = process.env.OPENPROMETHEUS_API_KEY;
-const OP_URL = process.env.OPENPROMETHEUS_URL || "https://mcp.openprometheus.com/";
+const OP_URL = process.env.OPENPROMETHEUS_URL; // set in .env.local / Vercel env — never hardcoded
 
 const SYSTEM = "Du bist der Evida-Kuratoren-Assistent: evidenzbasiert, deutsch, präzise, ohne Heilversprechen. Folge exakt dem im nächsten Verlauf beschriebenen Ausgabeformat und antworte ausschließlich mit gültigem JSON {\"reply\":…,\"suggestions\":[…]} — keine Erklärung davor oder danach, kein Markdown.";
 
@@ -175,6 +175,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" }, allowOrigin);
   if (!allowOrigin) return json(res, 403, { error: "Forbidden origin" }, null);
   if (!OPENROUTER_KEY) return json(res, 500, { error: "Server not configured (OPENROUTER_API_KEY missing)" }, allowOrigin);
+  if (!MODEL) return json(res, 500, { error: "Server not configured (OPENROUTER_MODEL missing)" }, allowOrigin);
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
   if (rateLimited(ip)) return json(res, 429, { error: "Zu viele Anfragen — bitte einen Moment warten." }, allowOrigin);
@@ -197,7 +198,7 @@ export default async function handler(req, res) {
   let sources = [];
   let evidenceStatus = "skipped";
   const groundingMsgs = [];
-  if (OP_KEY && wantsEvidence(query, domain)) {
+  if (OP_KEY && OP_URL && wantsEvidence(query, domain)) {
     const ev = await gatherEvidence(query.slice(0, 1000), specialtyFor(domain));
     evidenceStatus = ev.status;
     if (ev.status === "ok") {

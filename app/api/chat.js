@@ -15,7 +15,7 @@ const hits = new Map();       // ip -> [timestamps]
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_ANON = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
 const OPENROUTER_KEY = process.env.OPENROUTER_API_KEY;
-const MODEL = process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free";
+const MODEL = process.env.OPENROUTER_MODEL; // set in .env.local / Vercel env — never hardcoded
 
 let catalogCache = { at: 0, text: "" };
 
@@ -92,6 +92,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return json(res, 405, { error: "Method not allowed" }, allowOrigin);
   if (!allowOrigin) return json(res, 403, { error: "Forbidden origin" }, null);
   if (!OPENROUTER_KEY) return json(res, 500, { error: "Server not configured (OPENROUTER_API_KEY missing)" }, allowOrigin);
+  if (!MODEL) return json(res, 500, { error: "Server not configured (OPENROUTER_MODEL missing)" }, allowOrigin);
 
   const ip = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
   if (rateLimited(ip)) return json(res, 429, { error: "Zu viele Anfragen — bitte einen Moment warten." }, allowOrigin);

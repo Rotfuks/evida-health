@@ -44,7 +44,7 @@ In **Project → Settings → Environment Variables**, add for **Production** (a
 | `VITE_SUPABASE_URL` | your Supabase project URL | baked into the client at build |
 | `VITE_SUPABASE_ANON_KEY` | Supabase anon key | safe to expose (RLS protects data) |
 | `OPENROUTER_API_KEY` | your OpenRouter key | **secret** — used only by the function |
-| `OPENROUTER_MODEL` | `google/gemma-4-31b-it:free` | swap the model here anytime |
+| `OPENROUTER_MODEL` | `google/gemma-4-31b-it` | paid tier (needs OpenRouter credit); `…:free` is rate-limited → chat falls back to scripted replies |
 | `ALLOWED_ORIGINS` | `https://app.evida-health.de` | lets the chat function accept requests from your domain |
 
 - [ ] All five added (Production).
@@ -116,7 +116,7 @@ In **Project → Settings → Environment Variables**, add for **Production**:
 | `OPENROUTER_API_KEY` | your OpenRouter key | **secret** — used only by `/api/admin-chat` |
 | `OPENROUTER_MODEL` | `google/gemma-4-31b-it` | paid tier (needs OpenRouter credit); `…:free` is rate-limited |
 | `OPENPROMETHEUS_API_KEY` | your Open Prometheus key | **secret** — grounds the assistant in cited evidence; if unset, it degrades to LLM-only |
-| `OPENPROMETHEUS_URL` | `https://mcp.openprometheus.com/` | optional — MCP endpoint (defaults to this) |
+| `OPENPROMETHEUS_URL` | `https://mcp.openprometheus.com/` | MCP endpoint — set it alongside the key; evidence grounding needs both (no code default) |
 | `ALLOWED_ORIGINS` | `https://admin.evida-health.de` | lets the assistant function accept requests from the admin domain |
 
 - [ ] All added (Production). `OPENPROMETHEUS_API_KEY` is required for cited evidence; without it the assistant still works (LLM-only).
